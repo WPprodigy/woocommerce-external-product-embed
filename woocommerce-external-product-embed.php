@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce External Product Embed
  * Plugin URI: http://calebburks.com/plugins
  * Description: Provides a shortcode to embed products from another store.
- * Version: 3.0.0
+ * Version: 4.0.0
  * Author: Caleb Burks
  * Author URI: http://calebburks.com
  * Copyright: (c) 2017 Caleb Burks
@@ -25,7 +25,7 @@ class Woocommerce_External_Product_Embed {
 	/**
 	 * Plugin version, used for styles/scripts.
 	 */
-	public $version = '3.0.0';
+	public $version = '4.0.0';
 
 	/**
 	 * The single instance of the class.
@@ -50,9 +50,6 @@ class Woocommerce_External_Product_Embed {
 		// Add plugin action links
 		add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), array( $this, 'plugin_action_links' ) );
 
-		// Autoloader for the external "WooCommerce API - PHP Client".
-		include_once( __DIR__ . '/vendor/autoload.php' );
-
 		// Frontend Only
 		if ( ( ! is_admin() || defined( 'DOING_AJAX' ) ) && ! defined( 'DOING_CRON' ) ) {
 			// Register Styles
@@ -61,10 +58,6 @@ class Woocommerce_External_Product_Embed {
 			// Shortcodes Class
 			include_once( dirname( __FILE__ ) . '/classes/class-wcepe-shortcodes.php' );
 			add_action( 'init', array( 'WCEPE_Shortcodes', 'init' ) );
-
-			// Deprecated Class - Backwards Compatability
-			include_once( dirname( __FILE__ ) . '/classes/class-wcepe-deprecated.php' );
-			add_action( 'init', array( 'WCEPE_Deprecated', 'init' ) );
 		}
 
 		// Load Admin

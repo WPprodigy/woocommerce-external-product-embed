@@ -3,7 +3,7 @@
  * The template for displaying product content within loops.
  * This template can be overridden by copying it to yourtheme/wcepe/content-product.php.
  *
- * @version 3.0.0
+ * @version 4.0.0
  */
 
  /*
@@ -49,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<a href="<?php echo $product['link'] ?>" class="woocommerce-LoopProduct-link" target="_blank">
 
-		<?php if ( ! in_array( 'image', $atts['parts_to_hide'] ) ) : ?>
+		<?php if ( ! empty( $product['image']['src'] ) && ! in_array( 'image', $atts['parts_to_hide'] ) ) : ?>
 			<img src="<?php echo $product['image']['src']; ?>" title="<?php echo $product['image']['name']; ?>" alt="<?php echo $product['image']['alt']; ?>">
 		<?php endif; ?>
 

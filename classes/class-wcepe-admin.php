@@ -5,7 +5,7 @@
  * Setup admin settings.
  *
  * @class 	WCEPE_Admin
- * @version 3.0.0
+ * @version 4.0.0
  * @author 	Caleb Burks
  *
  */
@@ -63,20 +63,6 @@ class WCEPE_Admin {
 			array( __CLASS__, 'store_url_text_field' ), 'wcepe_settings_group', 'wcepe_api_connect_section'
 		);
 
-		// Consumer Key
-		add_settings_field(
-			'wcepe_consumer_key',
-			__( 'Consumer Key', 'woocommerce-external-product-embed' ),
-			array( __CLASS__, 'consumer_key_text_field' ), 'wcepe_settings_group', 'wcepe_api_connect_section'
-		);
-
-		// Consumer Secret
-		add_settings_field(
-			'wcepe_consumer_secret',
-			__( 'Consumer Secret', 'woocommerce-external-product-embed' ),
-			array( __CLASS__, 'consumer_secret_text_field' ), 'wcepe_settings_group', 'wcepe_api_connect_section'
-		);
-
 		do_action( 'wcepe_after_api_settings');
 
 		// Transient Section
@@ -104,11 +90,11 @@ class WCEPE_Admin {
 	}
 
 	/**
-	 * Add a link to the docs on gettings API credentials
+	 * Explain where the products come from.
 	 */
 	public static function api_instructions() {
-		echo sprintf( __( 'You will need to enable the REST API on the external website, and <a href="%s" target="_blank">generate API keys</a>.',
-			'woocommerce-external-product-embed' ), 'https://docs.woocommerce.com/document/woocommerce-rest-api/#section-3' );
+		echo sprintf( __( 'Products are loaded from the external website\'s public <a href="%s" target="_blank">WooCommerce Store API</a>, so no API keys are needed.',
+			'woocommerce-external-product-embed' ), 'https://developer.woocommerce.com/docs/apis/store-api/' );
 	}
 
 	/**
@@ -117,24 +103,6 @@ class WCEPE_Admin {
 	public static function store_url_text_field() {
 		$options = get_option( 'wcepe_settings' ); ?>
 		<input type='text' class="regular-text wcepe_store_url" name='wcepe_settings[wcepe_store_url]' value='<?php echo $options['wcepe_store_url']; ?>'>
-		<?php
-	}
-
-	/**
-	 * Consumer Key
-	 */
-	public static function consumer_key_text_field() {
-		$options = get_option( 'wcepe_settings' ); ?>
-		<input type='text' class="regular-text wcepe_consumer_key" name='wcepe_settings[wcepe_consumer_key]' value='<?php echo $options['wcepe_consumer_key']; ?>'>
-		<?php
-	}
-
-	/**
-	 * Consumer Secret
-	 */
-	public static function consumer_secret_text_field() {
-		$options = get_option( 'wcepe_settings' ); ?>
-		<input type='password' class="regular-text wcepe_consumer_secret" name='wcepe_settings[wcepe_consumer_secret]' value='<?php echo $options['wcepe_consumer_secret']; ?>'>
 		<?php
 	}
 
@@ -219,8 +187,6 @@ class WCEPE_Admin {
 			$options  = get_option( 'wcepe_settings' );
 			$required = array(
 				'Store Home URL' => 'wcepe_store_url',
-				'Consumer Key' => 'wcepe_consumer_key',
-				'Consumer Secret' => 'wcepe_consumer_secret',
 			);
 
 			// Ensure all necessary fields have been saved.
@@ -239,20 +205,14 @@ class WCEPE_Admin {
 			$wc_api = new WCEPE_API_Client();
 			$result = $wc_api->test_connection();
 
-			if ( 'success' === $result ) {
+			if ( true === $result ) {
 				$result = __( 'Successfully connected to external store!', 'woocommerce-external-product-embed' );
 				return self::display_admin_messages( $result );
 			}
 
-			if ( 'Syntax error' === $result || 'cURL Error' === substr( $result, 0, 10 ) ) {
-				$result = __( 'API Connection Error. Check the Store URL and ensure the REST API is enabled on the external site.', 'woocommerce-external-product-embed' );
-			} else if ( '[woocommerce_rest_cannot_view]' === substr( $result, -30 ) ) {
-				$result = __( 'API Connection Error. Check the Consumer Key.', 'woocommerce-external-product-embed' );
-			} else if ( '[woocommerce_rest_authentication_error]' === substr( $result, -39 ) ) {
-				$result = __( 'API Connection Error. Check the Consumer Secret.', 'woocommerce-external-product-embed' );
-			}
+			$message = sprintf( __( 'API Connection Error. Check the Store Home URL and ensure the external site is running WooCommerce 6.4 or later. (%s)', 'woocommerce-external-product-embed' ), esc_html( $result->get_error_message() ) );
 
-			return self::display_admin_messages( $result, 'error' );
+			return self::display_admin_messages( $message, 'error' );
 		}
 	}
 
