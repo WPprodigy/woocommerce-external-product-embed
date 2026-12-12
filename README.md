@@ -9,11 +9,11 @@ Here is a screenshot of the products being displayed on the [frontend](http://cl
 3. Starting at the Plugins page in the WordPress Admin, select "Add New" and then "Upload Plugin".
 3. Upload and Activate the plugin.
 3. Go to Settings > WooCommerce External Products.
-4. Add in the [credentials](https://docs.woocommerce.com/document/woocommerce-rest-api/) to connect to external site.
+4. Enter the external store's home URL and save. The connection is tested when you save.
 
 ### A few notes about this plugin:
-* You must have an admin account for the website running WooCommerce, or access to WooCommerce API keys.
-* The external website must be using WooCommerce version 3.0 or later.
+* Products are loaded from the external store's public [WooCommerce Store API](https://developer.woocommerce.com/docs/apis/store-api/) (`/wp-json/wc/store/v1/products`). No API keys are needed.
+* The external website must be using WooCommerce version 6.4 or later.
 
 ## Usage
 
@@ -23,8 +23,11 @@ You can show specific products by listing the IDs or SKUs like this:
 - `[wcepe_products ids='96,99']`
 - `[wcepe_products skus='sku1, sku2']`
 
-You can show products from a specific category or categories by listing the category ID(s):
+You can show products from a specific category or categories by listing the category IDs or slugs:
 - `[wcepe_products category='102,119']`
+- `[wcepe_products category='hoodies,t-shirts']`
+
+Use either IDs or slugs, not both.
 
 You can show product that are recently added, on sale, or featured like this:
 - `[wcepe_products recent=true]`
@@ -35,7 +38,7 @@ And best of all, you can combine any of the above! For example, you can show on-
 
 There are some additional attributes that can also effect what is displayed.
 
-- `orderby` - Can be set to title, menu_order, date, rand, or id.
+- `orderby` - Can be set to title, menu_order, date, modified, id, include, slug or price.
 - `order` - Set to asc or desc.
 - `number` - Will determine how many products are shown.
 - `columns` - Determine how many columns should be when displayed.
@@ -48,7 +51,7 @@ An example shortcode using the above attributes would look like this:
 You of course don't need to type all of that out every time. Here are the default settings for each attribute, along with the options:
 
 ```
-'orderby'  => 'title', // title, menu_order, date, rand, or id.
+'orderby'  => 'title', // title, menu_order, date, modified, id, include, slug or price.
 'order'    => 'desc', // asc or desc
 'number'   => 12,
 'columns'  => '4', // 1-6
@@ -60,7 +63,7 @@ You of course don't need to type all of that out every time. Here are the defaul
 
 'ids'      => '', // comma separated IDs
 'skus'     => '', // comma separated SKUs
-'category' => '', // comma separated category IDs
+'category' => '', // comma separated category IDs or slugs (not both)
 ```
 
 Note that some attributes can contradict each other. For example, using a list of `ids` and `skus` in the same shortcode will result in products only showing if both an ID and a SKU match for it.
@@ -68,10 +71,8 @@ Note that some attributes can contradict each other. For example, using a list o
 ## Frequently Asked Questions
 
 #### What about the old shortcodes?
-`[external_product]` and `[recent_external_products]` have been deprecated. They should still work on version 3.0, but you can't use many of the above options and eventually they will be removed from the plugin.
+`[external_product]` and `[recent_external_products]` were deprecated in 3.0 and removed in 4.0.
 
-#### Where do I get the "consumer_key" and "consumer_secret"
-Here is a guide on [how to generate API keys](https://docs.woocommerce.com/document/woocommerce-rest-api/)
 
 #### How can I edit the html output?
 You can copy the file in this plugin located at `templates/product-content.php`, and paste it into the root of your child theme like this: `child-theme-name/wcepe/product-content.php`. Then you can edit this file to your liking.
@@ -95,7 +96,7 @@ Here are a few steps you can take if things don't seem to be working.
 
 2. If the display looks incorrect, make sure you did not embed the shortcode between `<pre>` tags. To remove these tags, edit the page and click on the "Text Editor" like in the above step.
 
-3. Ensure the external website has the REST API enabled at WooCommerce > Settings > API.
+3. Check that the Store API is returning products by opening `https://your-store.com/wp-json/wc/store/v1/products` in a browser.
 
 4. There may be a plugin or theme conflict on the site running WooCommerce that is interferring with the REST API. The best way to test this is to disable all plugins and switch to a default theme temporarily on the WooCommerce website. Or, you can try connecting to another demo/staging site for a quick test.
 
@@ -103,14 +104,14 @@ Here are a few steps you can take if things don't seem to be working.
 * Manipulate the product data: Coming Soon
 * Hooks/Filters Reference: Coming Soon
 
-## Development
-If you want to work on the master branch of this plugin and submit a PR, you'll need to use Composer to get the WC API - PHP Client dependency.
-
-1. Install [Composer](https://getcomposer.org/).
-2. In terminal, cd into this plugin's directory.
-3. Run `composer install`.
-
 ## Changelog
+= 4.0 =
+* Switched to public WooCommerce Store API (WooCommerce 6.4 or later).
+* Remove auth handling dependency `automattic/woocommerce`.
+* No API keys are needed. Consumer Key and Consumer Secret have been removed. You can revoke API keys from older version 3 under WooCommerce > Settings > Advanced > REST API.
+* The `category` attribute accepts category slugs as well as IDs.
+* Removed deprecated `[external_product]` and `[recent_external_products]` shortcodes. Use `[wcepe_products]` instead.
+
 = 3.0 =
 * New shortcode with many more options: [wcepe_products]
 * Exponential performance improvements.
@@ -130,6 +131,3 @@ If you want to work on the master branch of this plugin and submit a PR, you'll 
 
 = 1.0 =
 * Initial Release!
-
-## Upgrade Notice
-3.0 is a major rewrite. The previous shortcodes will still work, but the template has changed. If you made customizations to the template, you will need to switch to using the new template file and folder structure.

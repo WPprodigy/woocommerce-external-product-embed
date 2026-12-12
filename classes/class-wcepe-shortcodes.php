@@ -5,7 +5,7 @@
  * Set up the shortcodes used by the plugin.
  *
  * @class 	WCEPE_Shortcodes
- * @version 3.0.0
+ * @version 4.0.0
  * @author 	Caleb Burks
  *
  */
@@ -18,20 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 class WCEPE_Shortcodes {
 
 	/**
-	 * Init shortcodes.
+	 * Init shortcode
 	 */
 	public static function init() {
-		$shortcodes = array(
-			'wcepe_products'           => __CLASS__ . '::products',
-			// 'wcepe_product_categories' => __CLASS__ . '::product_categories',
-			// 'wcepe_add_to_cart'        => __CLASS__ . '::product_add_to_cart',
-			// 'wcepe_add_to_cart_url'    => __CLASS__ . '::product_add_to_cart_url',
-			// 'wcepe_product_attribute'  => __CLASS__ . '::product_attribute',
-		);
-
-		foreach ( $shortcodes as $shortcode => $function ) {
-			add_shortcode( apply_filters( "{$shortcode}_shortcode_tag", $shortcode ), $function );
-		}
+		add_shortcode( apply_filters( "wcepe_products_shortcode_tag", 'wcepe_products' ), array(__CLASS__, 'products') );
 
 		// Data Store - used for getting products from the rest api.
 		require_once 'class-wcepe-data-store.php';
@@ -118,14 +108,14 @@ class WCEPE_Shortcodes {
 		}
 
 		$default_atts = apply_filters( 'wcepe_default_products_atts', array(
-			'orderby'  => 'title', // title, menu_order, date, rand, or id.
+			'orderby'  => 'title', // title, menu_order, date, modified, id, include, slug or price.
 			'order'    => 'desc', // asc or desc
 			'number'   => 12,
 			'per_page' => 0,  // Will override 'number'
 			'columns'  => '4', // 1-6
 			'ids'      => '', // comma separated IDs
 			'skus'     => '', // comma separated SKUs
-			'category' => '', // comma separated category IDs
+			'category' => '', // comma separated category IDs or slugs (not both)
 			'recent'   => false,
 			'on_sale'  => false,
 			'featured' => false,
@@ -137,7 +127,6 @@ class WCEPE_Shortcodes {
 
 		$min_per_page = 0;
 		$query_args   = apply_filters( 'wcepe_default_products_query_args', array(
-			'status'       => 'publish',
 			'orderby'      => $atts['orderby'],
 			'order'        => $atts['order'],
 			'per_page'     => absint( $atts['number'] ),
